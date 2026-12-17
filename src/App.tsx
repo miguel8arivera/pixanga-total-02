@@ -1,20 +1,32 @@
-import { Container, Grid, Typography } from '@mui/material'
-import FieldCard from './FieldCard'
-import { fields } from './data'
+import { useState } from 'react'
+import About from './components/About'
+import Clients from './components/Clients'
+import Fields from './components/Fields'
+import Hero from './components/Hero'
+import ReservationForm from './components/ReservationForm'
+import SiteHeader from './components/SiteHeader'
+import WhatsAppButton from './components/WhatsAppButton'
+import type { FieldType, ReservationData } from './types'
+
+// Reservations are not sent anywhere yet: connect this to the backend, email or WhatsApp flow.
+function handleReservation(data: ReservationData) {
+  console.info('Reservation request', data)
+}
 
 export default function App() {
+  const [fieldType, setFieldType] = useState<FieldType | ''>('')
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Football Fields
-      </Typography>
-      <Grid container spacing={3}>
-        {fields.map((field) => (
-          <Grid key={field.id} size={{ xs: 12, sm: 6, md: 4 }}>
-            <FieldCard field={field} />
-          </Grid>
-        ))}
-      </Grid>
-    </Container>
+    <>
+      <SiteHeader />
+      <main>
+        <Hero onSelectType={setFieldType} />
+        <ReservationForm fieldType={fieldType} onFieldTypeChange={setFieldType} onSubmit={handleReservation} />
+        <Fields onSelectType={setFieldType} />
+        <About />
+        <Clients />
+      </main>
+      <WhatsAppButton />
+    </>
   )
 }
