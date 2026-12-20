@@ -6,6 +6,7 @@ const navItems = [
   { label: 'Nuestras canchas', href: '#canchas' },
   { label: '¿Quiénes somos?', href: '#quienes-somos' },
   { label: 'Nuestros clientes', href: '#clientes' },
+  { label: 'Pixangas cerca de ti', href: '#pixangas-cerca' },
 ]
 
 export default function SiteHeader() {
@@ -42,8 +43,8 @@ export default function SiteHeader() {
           </Typography>
         </Link>
 
-        <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'none', md: 'block' } }}>
-          <Box component="ul" sx={{ display: 'flex', gap: 4, listStyle: 'none', m: 0, p: 0 }}>
+        <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'none', lg: 'block' } }}>
+          <Box component="ul" sx={{ display: 'flex', gap: 3.5, listStyle: 'none', m: 0, p: 0 }}>
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
