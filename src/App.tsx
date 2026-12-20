@@ -2,8 +2,10 @@ import { useState } from 'react'
 import About from './components/About'
 import Clients from './components/Clients'
 import Fields from './components/Fields'
+import FieldsMap from './components/FieldsMap'
 import Hero from './components/Hero'
 import ReservationForm from './components/ReservationForm'
+import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
 import type { FieldType, ReservationData } from './types'
@@ -25,7 +27,9 @@ export default function App() {
         <Fields onSelectType={setFieldType} />
         <About />
         <Clients />
+        <FieldsMap />
       </main>
+      <SiteFooter />
       <WhatsAppButton />
     </>
   )
