@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import About from './components/About'
 import Clients from './components/Clients'
 import Fields from './components/Fields'
@@ -17,6 +17,12 @@ function handleReservation(data: ReservationData) {
 
 export default function App() {
   const [fieldType, setFieldType] = useState<FieldType | ''>('')
+
+  // The browser looks for the #section before React has rendered it, so scroll once mounted.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   return (
     <>
