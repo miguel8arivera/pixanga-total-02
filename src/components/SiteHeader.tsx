@@ -1,6 +1,7 @@
 import { Box, Button, Link, Toolbar, Typography } from '@mui/material'
 import HeadsetMicIcon from '@mui/icons-material/HeadsetMic'
 import { pitch } from '../theme'
+import { LogoMark } from './Logo'
 
 const navItems = [
   { label: 'Nuestras canchas', href: '#canchas' },
@@ -26,20 +27,22 @@ export default function SiteHeader() {
         <Link
           href="#inicio"
           underline="none"
-          aria-label="Pixanga, ir al inicio"
-          sx={{ color: pitch.chalk, display: 'flex', alignItems: 'center', gap: 1 }}
+          aria-label="Pichanga Total, ir al inicio"
+          sx={{ color: pitch.chalk, display: 'flex', alignItems: 'center', gap: 1.25 }}
         >
-          <Box aria-hidden="true" sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: pitch.yellowCard }} />
+          <LogoMark size={44} />
           <Typography
             component="span"
             sx={{
               fontFamily: '"Big Shoulders Display Variable", sans-serif',
               fontWeight: 800,
-              fontSize: '1.6rem',
+              fontSize: { xs: '1.25rem', sm: '1.9rem' },
               letterSpacing: '0.04em',
+              lineHeight: 1,
+              whiteSpace: 'nowrap',
             }}
           >
-            PIXANGA
+            PICHANGA <Box component="span" sx={{ color: pitch.yellowCard }}>TOTAL</Box>
           </Typography>
         </Link>
 
