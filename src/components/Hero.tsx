@@ -68,6 +68,7 @@ export default function Hero({ onSelectType }: HeroProps) {
               fontSize: { xs: '3rem', sm: '5.5rem', md: '8.5rem' },
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
+              borderRadius: '35px',
             }}
           >
             Canchas de fútbol

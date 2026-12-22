@@ -31,7 +31,19 @@ const headingSx = {
 
 export default function SiteFooter() {
   return (
-    <Box component="footer" sx={{ bgcolor: ink.bg, color: ink.text, pt: { xs: 7, md: 9 }, pb: 3 }}>
+    <Box
+      component="footer"
+      sx={{
+        bgcolor: ink.bg,
+        // Capa oscura encima de la foto para que no quede muy iluminada y el texto se lea bien.
+        backgroundImage: 'linear-gradient(rgba(10,11,13,0.78), rgba(10,11,13,0.88)), url(/footer-bg.png)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        color: ink.text,
+        pt: { xs: 7, md: 9 },
+        pb: 3,
+      }}
+    >
       <Container maxWidth="lg">
         <Box
           sx={{
