@@ -1,0 +1,46 @@
+name: Claude Issue Diagnosis
+
+on:
+  issues:
+    types: [opened, reopened]
+
+jobs:
+  diagnose:
+    # Los issues que mencionan @claude ya los atiende claude-assistant.yml.
+    if: |
+      !contains(github.event.issue.body, '@claude') &&
+      !contains(github.event.issue.title, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Diagnose issue with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Repositorio: ${{ github.repository }}
+            Issue: #${{ github.event.issue.number }}
+
+            Haz un diagnóstico del issue para preparar su solución. Lee el issue con
+            `gh issue view ${{ github.event.issue.number }}` y explora el código
+            (proyecto React + Vite + MUI, fuentes en `src/`).
+
+            Publica UN solo comentario en el issue, en español, con estas secciones:
+            1. Resumen del problema
+            2. Causa probable
+            3. Archivos afectados (con rutas)
+            4. Plan de solución paso a paso
+            5. Riesgos y cómo verificar
+
+            Publícalo con `gh issue comment ${{ github.event.issue.number }} --body "..."`.
+            NO modifiques archivos, NO hagas commits y NO abras pull requests.
+          claude_args: '--allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue comment:*)"'
