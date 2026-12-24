@@ -14,10 +14,6 @@ const riseIn = keyframes`
   60% { opacity: 1; transform: translateY(-10px) scale(1.02); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 `
-const kenBurns = keyframes`
-  0% { transform: scale(1) translate(0, 0); }
-  100% { transform: scale(1.18) translate(-2%, -2%); }
-`
 const shine = keyframes`
   0%, 55% { transform: translateX(-130%) skewX(-20deg); }
   100% { transform: translateX(260%) skewX(-20deg); }
@@ -69,23 +65,22 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
         opacity: 0,
         animation: visible ? `${riseIn} 1100ms cubic-bezier(0.22, 1, 0.36, 1) both` : 'none',
         transition: 'transform 300ms ease, box-shadow 300ms ease',
-        '& .field-zoom': { height: '100%', width: '100%', transition: 'transform 600ms ease' },
-        '& .field-photo': { animation: `${kenBurns} 9s ease-in-out infinite alternate`, },
+        // The photo rests zoomed in and pulls back on hover.
+        '& .field-zoom': { height: '100%', width: '100%', transform: 'scale(1.25)', transition: 'transform 600ms ease' },
         '& .field-shine': { animation: `${shine} 5s ease-in-out infinite` },
         '&:hover, &:focus-within': {
           transform: 'scale(1.04)',
           boxShadow: '0 20px 40px rgba(11, 36, 21, 0.4)',
           zIndex: 1,
         },
-        '&:hover .field-zoom, &:focus-within .field-zoom': { transform: 'scale(1.25)' },
+        '&:hover .field-zoom, &:focus-within .field-zoom': { transform: 'scale(1)' },
         '@media (prefers-reduced-motion: reduce)': {
           transition: 'none',
           animation: 'none',
           opacity: 1,
           '& .field-shine': { animation: 'none' },
           '& .MuiRating-iconFilled': { animation: 'none' },
-          '& .field-zoom': { transition: 'none' },
-          '& .field-photo': { animation: 'none' },
+          '& .field-zoom': { transform: 'none', transition: 'none' },
           '&:hover, &:focus-within': { transform: 'none' },
           '&:hover .field-zoom, &:focus-within .field-zoom': { transform: 'none' },
         },
@@ -94,7 +89,6 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
       <Box sx={{ overflow: 'hidden', height: { xs: 240, md: 320 }, flexShrink: 0, position: 'relative' }}>
         <Box className="field-zoom">
         <CardMedia
-          className="field-photo"
           component="img"
           sx={{ height: '100%', width: '100%', objectFit: 'cover' }}
           image={field.image}
