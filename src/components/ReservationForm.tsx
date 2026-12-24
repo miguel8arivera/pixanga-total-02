@@ -1,31 +1,21 @@
-import { useState, type FormEvent } from 'react'
-import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
+import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { toast } from 'sonner'
+import { Box, Button, Container, TextField, Typography } from '@mui/material'
 import { fields, timeSlots } from '../data'
 import type { FieldType, ReservationData } from '../types'
 import { pitch } from '../theme'
+import { reservationSchema, type ReservationFormValues } from '../schemas/reservation'
 
 interface ReservationFormProps {
   fieldType: FieldType | ''
   onFieldTypeChange: (type: FieldType | '') => void
-  onSubmit: (data: ReservationData) => void
+  onSubmit: (data: ReservationData) => void | Promise<void>
 }
-
-type Errors = Partial<Record<keyof ReservationData, string>>
 
 const display = '"Big Shoulders Display Variable", sans-serif'
 const today = () => new Date().toISOString().slice(0, 10)
-
-function validate(data: ReservationData): Errors {
-  const errors: Errors = {}
-  if (!data.fieldType) errors.fieldType = 'Elige el tipo de cancha.'
-  if (!data.date) errors.date = 'Elige una fecha.'
-  else if (data.date < today()) errors.date = 'La fecha no puede ser anterior a hoy.'
-  if (!data.time) errors.time = 'Elige una hora.'
-  if (data.fullName.trim().length < 3) errors.fullName = 'Escribe tu nombre completo.'
-  if (!/^9\d{8}$/.test(data.phone)) errors.phone = 'Ingresa un celular de 9 dígitos que empiece con 9.'
-  if (!/^\S+@\S+\.\S+$/.test(data.email)) errors.email = 'Ingresa un correo válido.'
-  return errors
-}
 
 const fieldLabel = {
   fontFamily: display,
@@ -44,30 +34,39 @@ const inputSx = {
 const errorText = { '&, &.Mui-error': { color: pitch.yellowCard }, fontWeight: 600, mx: 0 }
 
 export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit }: ReservationFormProps) {
-  const [values, setValues] = useState({ date: '', time: '', fullName: '', phone: '', email: '', notes: '' })
-  const [errors, setErrors] = useState<Errors>({})
-  const [sent, setSent] = useState(false)
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<ReservationFormValues>({
+    resolver: zodResolver(reservationSchema),
+    defaultValues: { fieldType, date: '', time: '', fullName: '', phone: '', email: '', notes: '' },
+  })
 
-  const set = (key: keyof typeof values) => (e: { target: { value: string } }) =>
-    setValues((v) => ({ ...v, [key]: e.target.value }))
+  // The field type can also be chosen from the Hero and Fields sections, so keep the form in sync.
+  useEffect(() => {
+    setValue('fieldType', fieldType, { shouldValidate: Boolean(fieldType) })
+  }, [fieldType, setValue])
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    const data: ReservationData = { fieldType, ...values }
-    const found = validate(data)
-    setErrors(found)
-    if (Object.keys(found).length > 0) return
-    onSubmit(data)
-    setSent(true)
-  }
+  const submit = handleSubmit(
+    async (values) => {
+      try {
+        await onSubmit(values as ReservationData)
+        toast.success('¡Solicitud enviada!', {
+          description: 'Te contactaremos para confirmar la disponibilidad de tu cancha.',
+        })
+        reset()
+        onFieldTypeChange('')
+      } catch {
+        toast.error('No pudimos enviar tu solicitud', { description: 'Inténtalo de nuevo en unos minutos.' })
+      }
+    },
+    () => toast.error('Revisa los campos marcados', { description: 'Hay datos incompletos o inválidos.' }),
+  )
 
-  const field = (
-    key: keyof ReservationData,
-    label: string,
-    props: Record<string, unknown> = {},
-    value?: string,
-    onChange?: (e: { target: { value: string } }) => void,
-  ) => (
+  const field = (key: keyof ReservationFormValues, label: string, props: Record<string, unknown> = {}) => (
     <Box>
       <Box component="label" htmlFor={`res-${key}`} sx={fieldLabel}>
         {label}
@@ -76,10 +75,9 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
         id={`res-${key}`}
         fullWidth
         size="small"
-        value={value ?? values[key as keyof typeof values]}
-        onChange={onChange ?? set(key as keyof typeof values)}
+        {...register(key)}
         error={Boolean(errors[key])}
-        helperText={errors[key]}
+        helperText={errors[key]?.message}
         sx={inputSx}
         slotProps={{ formHelperText: { sx: errorText } }}
         {...props}
@@ -99,7 +97,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
             boxShadow: '0 24px 60px rgba(11, 36, 21, 0.35)',
           }}
         >
-          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ bgcolor: pitch.stripeDark, color: pitch.chalk, p: { xs: 3, md: 5 } }}>
+          <Box component="form" onSubmit={submit} noValidate sx={{ bgcolor: pitch.stripeDark, color: pitch.chalk, p: { xs: 3, md: 5 } }}>
             <Typography
               variant="h2"
               component="h2"
@@ -108,33 +106,23 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
               ¡Consulta disponibilidad y reserva!
             </Typography>
 
-            {sent ? (
-              <Alert severity="success" sx={{ fontWeight: 600 }}>
-                Recibimos tu solicitud. Te contactaremos para confirmar la disponibilidad de tu cancha.
-              </Alert>
-            ) : (
-              <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
                 <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-                  {field(
-                    'fieldType',
-                    'Tipo de cancha:',
-                    {
-                      select: true,
-                      slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
-                      children: [
-                        <option key="" value="">
-                          Selecciona una opción
-                        </option>,
-                        ...fields.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.title} ({f.players})
-                          </option>
-                        )),
-                      ],
-                    },
-                    fieldType,
-                    (e) => onFieldTypeChange(e.target.value as FieldType | ''),
-                  )}
+                  {field('fieldType', 'Tipo de cancha:', {
+                    select: true,
+                    ...register('fieldType', { onChange: (e) => onFieldTypeChange(e.target.value as FieldType | '') }),
+                    slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
+                    children: [
+                      <option key="" value="">
+                        Selecciona una opción
+                      </option>,
+                      ...fields.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.title} ({f.players})
+                        </option>
+                      )),
+                    ],
+                  })}
                 </Box>
                 {field('date', 'Fecha:', { type: 'date', slotProps: { htmlInput: { min: today() }, formHelperText: { sx: errorText } } })}
                 {field('time', 'Hora:', {
@@ -169,13 +157,13 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
                     color="secondary"
                     size="large"
                     fullWidth
+                    disabled={isSubmitting}
                     sx={{ py: 1.3, fontFamily: display, fontSize: '1.5rem', textTransform: 'uppercase', borderRadius: 8 }}
                   >
                     Solicitar reserva
                   </Button>
                 </Box>
-              </Box>
-            )}
+            </Box>
           </Box>
 
           <Box
