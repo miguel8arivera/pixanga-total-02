@@ -2,9 +2,9 @@ export type FieldType = 'futbol-8' | 'futbol-9' | 'futbol-11'
 
 export interface FootballField {
   id: FieldType
+  name: string
   title: string
   players: string
-  description: string
   recommendations: string[]
   image: string
   rating: number
