@@ -25,8 +25,16 @@ jobs:
         run: |
           set -uo pipefail
 
+          # Protected branches: never deleted, even if the allowlist below is changed later.
+          case "$BRANCH" in
+            main|develop|release|release/*)
+              echo "Branch '$BRANCH' is protected. Keeping it."
+              exit 0
+              ;;
+          esac
+
           # Allowlist: only these branch patterns are ever deleted.
-          # Anything else (main, master, develop, release/*, hotfix/*, ...) is kept by default.
+          # Anything else (master, hotfix/*, ...) is kept by default.
           case "$BRANCH" in
             feature/*|feat/*|bugfix/*|fix/*|chore/*|epic/*)
               ;;
