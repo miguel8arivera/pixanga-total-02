@@ -2,27 +2,42 @@ import type { FootballField } from './types'
 
 export const fields: FootballField[] = [
   {
-    id: '1',
-    title: 'Green Arena',
-    description: 'Synthetic turf 7-a-side pitch with floodlights and covered stands.',
-    recommendations: ['Book evening slots', 'Bring turf shoes', 'Free parking'],
-    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800',
+    id: 'futbol-8',
+    name: 'Cancha Los Defensores',
+    title: 'Fútbol 8',
+    players: '8 vs 8',
+    recommendations: ['Reserva en horario nocturno', 'Lleva zapatillas de césped', 'Ideal para grupos'],
+    image: '/fields/futbol-8.png',
     rating: 4.5,
   },
   {
-    id: '2',
-    title: 'Estadio Central',
-    description: 'Natural grass 11-a-side field, ideal for tournaments and weekend leagues.',
-    recommendations: ['Arrive 20 min early', 'Showers available'],
-    image: 'https://images.unsplash.com/photo-1459865264687-595d652de67e?w=800',
+    id: 'futbol-9',
+    name: 'Estadio Jorge Basadre',
+    title: 'Fútbol 9',
+    players: '9 vs 9',
+    recommendations: ['Llega 15 minutos antes', 'Reserva con anticipación', 'Ideal para ligas'],
+    image: '/fields/futbol-9.png',
     rating: 4,
   },
   {
-    id: '3',
-    title: 'La Cancha del Barrio',
-    description: 'Small indoor futsal court with a friendly atmosphere and a snack bar.',
-    recommendations: ['Great for groups', 'Cash only at the bar', 'Rent balls on site'],
-    image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=800',
-    rating: 3.5,
+    id: 'futbol-11',
+    name: 'Estadio Gutiérrez',
+    title: 'Fútbol 11',
+    players: '11 vs 11',
+    recommendations: ['Ideal para torneos', 'Reserva por bloques de 2 horas', 'Equipos completos'],
+    image: '/fields/futbol-11.png',
+    rating: 4.5,
   },
 ]
+
+// Sample data: replace with the real client list.
+export const clients = [
+  { name: 'Real Madrid', logo: '/clubs/real-madrid.png' },
+  { name: 'FC Barcelona', logo: '/clubs/barcelona.png' },
+  { name: 'Liverpool', logo: '/clubs/liverpool.png' },
+  { name: 'Arsenal', logo: '/clubs/arsenal.png' },
+  { name: 'Como 1907', logo: '/clubs/como.png' },
+  { name: 'Manchester United', logo: '/clubs/man-united.png' },
+]
+
+export const timeSlots = Array.from({ length: 17 }, (_, i) => `${String(i + 7).padStart(2, '0')}:00`)
