@@ -151,7 +151,7 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
         />
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1, mb: 3 }}>
           {field.recommendations.map((tip) => (
-            <Chip key={tip} label={tip} size="small" sx={{ bgcolor: pitch.night, color: pitch.chalk, fontWeight: 600, fontSize: '0.7rem', height: 22 }} />
+            <Chip key={tip} label={tip} size="small" sx={{ bgcolor: pitch.night, color: pitch.chalk, fontWeight: 600, fontSize: '0.9rem', height: 30 }} />
           ))}
         </Stack>
         <Button
