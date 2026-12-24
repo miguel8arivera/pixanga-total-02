@@ -1,0 +1,72 @@
+name: Delete merged branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-branch:
+    name: Delete head branch after merge
+    runs-on: ubuntu-latest
+    # Only merged PRs (closed without merge keeps the branch) and never PRs from forks
+    if: >
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Delete branch if it is eligible
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+
+          # Allowlist: only these branch patterns are ever deleted.
+          # Anything else (main, master, develop, release/*, hotfix/*, ...) is kept by default.
+          case "$BRANCH" in
+            feature/*|feat/*|bugfix/*|fix/*|chore/*|epic/*)
+              ;;
+            *)
+              echo "Branch '$BRANCH' is not in the deletion allowlist. Keeping it."
+              exit 0
+              ;;
+          esac
+
+          err="$(mktemp)"
+
+          # Current tip of the branch. 404 means it is already gone (e.g. repo auto-delete setting).
+          if ! current_sha="$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha 2>"$err")"; then
+            if grep -q "HTTP 404" "$err"; then
+              echo "Branch '$BRANCH' no longer exists. Nothing to do."
+              exit 0
+            fi
+            cat "$err" >&2
+            echo "::error::Could not read branch '$BRANCH'. It was not deleted."
+            exit 1
+          fi
+
+          # Do not delete commits that were pushed after the PR was merged.
+          if [ "$current_sha" != "$HEAD_SHA" ]; then
+            echo "::warning::Branch '$BRANCH' is at $current_sha but the merged PR head was $HEAD_SHA. New commits were pushed after the merge, keeping the branch."
+            exit 0
+          fi
+
+          if gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" 2>"$err"; then
+            echo "Deleted branch '$BRANCH'."
+            exit 0
+          fi
+
+          # 404/422 = removed in the meantime or protected by a repository rule: expected, not an error.
+          if grep -qE "HTTP (404|422)" "$err"; then
+            echo "::warning::Branch '$BRANCH' could not be deleted (already gone or protected): $(cat "$err")"
+            exit 0
+          fi
+
+          # Anything else (auth, permissions, network, 5xx) must be visible.
+          cat "$err" >&2
+          echo "::error::Failed to delete branch '$BRANCH'."
+          exit 1
