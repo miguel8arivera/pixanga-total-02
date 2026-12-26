@@ -8,6 +8,7 @@ import ReservationForm from './components/ReservationForm'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
+import { Toaster } from 'sonner'
 import type { FieldType, ReservationData } from './types'
 
 // Reservations are not sent anywhere yet: connect this to the backend, email or WhatsApp flow.
@@ -37,6 +38,7 @@ export default function App() {
       </main>
       <SiteFooter />
       <WhatsAppButton />
+      <Toaster position="top-center" richColors />
     </>
   )
 }

@@ -2,11 +2,13 @@ import { Box, Fab, Typography } from '@mui/material'
 import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 
 // Set the business number with country code, digits only (e.g. "51999999999").
-// The WhatsApp integration will be wired here later.
-const WHATSAPP_NUMBER = ''
+// The button stays hidden while this is empty; WhatsApp is configured in phase 2.
+const WHATSAPP_NUMBER: string = ''
 const WHATSAPP_GREEN = '#25D366'
 
 export default function WhatsAppButton() {
+  if (!WHATSAPP_NUMBER) return null
+
   return (
     <Box
       sx={{
