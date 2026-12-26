@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { Box, Button, Container, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
 import { fields, timeSlots } from '../data'
 import type { FieldType, ReservationData } from '../types'
 import { pitch } from '../theme'
@@ -13,6 +13,9 @@ interface ReservationFormProps {
   onFieldTypeChange: (type: FieldType | '') => void
   onSubmit: (data: ReservationData) => void | Promise<void>
 }
+
+// Online booking needs the backend planned for phase 2. Enable it once reservations are actually delivered.
+const BOOKING_ENABLED = false
 
 const display = '"Big Shoulders Display Variable", sans-serif'
 const today = () => new Date().toISOString().slice(0, 10)
@@ -106,6 +109,12 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
               ¡Consulta disponibilidad y reserva!
             </Typography>
 
+            {!BOOKING_ENABLED && (
+              <Alert severity="info" sx={{ mb: 3 }}>
+                Las reservas online estarán disponibles pronto.
+              </Alert>
+            )}
+
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
                 <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
                   {field('fieldType', 'Tipo de cancha:', {
@@ -157,7 +166,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
                     color="secondary"
                     size="large"
                     fullWidth
-                    disabled={isSubmitting}
+                    disabled={!BOOKING_ENABLED || isSubmitting}
                     sx={{ py: 1.3, fontFamily: display, fontSize: '1.5rem', textTransform: 'uppercase', borderRadius: 8 }}
                   >
                     Solicitar reserva
