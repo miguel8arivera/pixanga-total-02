@@ -23,7 +23,7 @@ export default function SiteHeader() {
         borderBottom: '1px solid rgba(242, 245, 236, 0.18)',
       }}
     >
-      <Toolbar sx={{ justifyContent: 'space-between', gap: 2, maxWidth: 1200, mx: 'auto', width: '100%' }}>
+      <Toolbar sx={{ justifyContent: 'space-between', gap: 2, width: '100%' }}>
         <Link
           href="#inicio"
           underline="none"
