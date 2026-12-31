@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { fields } from '../data'
+import { fieldTypes } from '../data'
 
 const today = () => new Date().toISOString().slice(0, 10)
-const fieldIds = fields.map((f) => f.id) as [string, ...string[]]
+const fieldIds = fieldTypes.map((f) => f.id) as [string, ...string[]]
 
 export const reservationSchema = z.object({
   fieldType: z.string().refine((v) => fieldIds.includes(v), 'Elige el tipo de cancha.'),
