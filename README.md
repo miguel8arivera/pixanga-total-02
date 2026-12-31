@@ -45,6 +45,12 @@ npm run preview
 
 Set `VITE_API_URL` to use another one. The deployed API only accepts requests from the published site, so it does not work from `localhost`.
 
+## Administration
+
+Open the site with `#/admin` at the end of the address. The administrator signs in with Cognito, approves or rejects fields, and confirms or cancels bookings. The screen is not linked from the site, and the API checks every request.
+
+In development there is no Cognito: start the backend with `ADMIN_TOKEN=<any value> npm run dev` and enter that value.
+
 ## Project Structure
 
 ```
@@ -54,6 +60,8 @@ src/
 ├── useResource.ts  # Loading, error and retry state
 ├── data.ts         # Field types: title, players, photo and recommendations
 ├── types.ts        # Shared types
+├── admin/          # Administration screen, loaded on demand
+├── route.ts        # Chooses between the site and the administration screen
 ├── schemas/        # Form validation
 └── components/     # Page sections
 ```
