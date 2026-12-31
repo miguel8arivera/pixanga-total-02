@@ -54,7 +54,6 @@ Status: the build and zip commands were run locally. The AWS, TeamCity and Octop
    - Choose "Individual files from the package". Canned ACL: `bucket-owner-full-control`.
    - Selection `assets/**/*`: metadata `Cache-Control: max-age=31536000, immutable`.
    - Selections `index.html`, `footer-bg.png`, `clubs/*`, `fields/*`: metadata `Cache-Control: no-cache`.
-   - If you add hero media later, add a `hero/*` selection.
 6. Process, step 2: **Run an AWS CLI Script** (same account and region, Hosted Ubuntu worker with the `octopusdeploy/worker-tools` execution container):
 
 ```bash
