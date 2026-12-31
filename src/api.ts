@@ -33,6 +33,19 @@ export interface BookingRequest {
   consent: boolean
 }
 
+export interface FieldRegistration {
+  businessName: string
+  contactName: string
+  phone: string
+  email: string
+  fieldName: string
+  fieldType: string
+  address: string
+  lat: number
+  lng: number
+  consent: boolean
+}
+
 const errorSchema = z.object({
   code: z.string().optional(),
   issues: z.record(z.string(), z.string()).optional(),
@@ -64,12 +77,15 @@ async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): 
 export const getFields = (signal: AbortSignal) => get('/fields', z.array(fieldSchema), signal)
 export const getClients = (signal: AbortSignal) => get('/clients', z.array(clientSchema), signal)
 
-export async function requestBooking(booking: BookingRequest): Promise<void> {
-  const response = await fetch(`${API_URL}/bookings`, {
+async function post(path: string, data: unknown): Promise<void> {
+  const response = await fetch(API_URL + path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(booking),
+    body: JSON.stringify(data),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null))
 }
+
+export const requestBooking = (booking: BookingRequest) => post('/bookings', booking)
+export const registerField = (registration: FieldRegistration) => post('/registrations', registration)
