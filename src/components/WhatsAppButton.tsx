@@ -1,12 +1,13 @@
 import { Box, Fab, Typography } from '@mui/material'
 import WhatsAppIcon from '@mui/icons-material/WhatsApp'
-import { WHATSAPP_NUMBER, whatsAppUrl } from '../whatsapp'
 
+// Set the business number with country code, digits only (e.g. "51999999999").
+// While this is empty, WhatsApp asks the visitor to pick a contact: set it before releasing.
+const WHATSAPP_NUMBER: string = '51963109886'
+const WHATSAPP_MESSAGE = '¡Hola! Quiero información sobre las canchas.'
 const WHATSAPP_GREEN = '#25D366'
 
 export default function WhatsAppButton() {
-  if (!WHATSAPP_NUMBER) return null
-
   return (
     <Box
       sx={{
@@ -39,7 +40,7 @@ export default function WhatsAppButton() {
       </Typography>
       <Fab
         component="a"
-        href={whatsAppUrl()}
+        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Escríbenos por WhatsApp"

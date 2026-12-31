@@ -7,7 +7,6 @@ import { fields, timeSlots } from '../data'
 import type { FieldType, ReservationData } from '../types'
 import { pitch } from '../theme'
 import { reservationSchema, type ReservationFormValues } from '../schemas/reservation'
-import { WHATSAPP_NUMBER } from '../whatsapp'
 
 interface ReservationFormProps {
   fieldType: FieldType | ''
@@ -15,8 +14,8 @@ interface ReservationFormProps {
   onSubmit: (data: ReservationData) => void | Promise<void>
 }
 
-// Reservations are delivered through WhatsApp, so booking needs a configured number.
-const BOOKING_ENABLED = Boolean(WHATSAPP_NUMBER)
+// Online booking needs the backend planned for phase 2. Enable it once reservations are actually delivered.
+const BOOKING_ENABLED = false
 
 const display = '"Big Shoulders Display Variable", sans-serif'
 const today = () => new Date().toISOString().slice(0, 10)
@@ -41,6 +40,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
   const {
     register,
     handleSubmit,
+    reset,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormValues>({
@@ -57,12 +57,13 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
     async (values) => {
       try {
         await onSubmit(values as ReservationData)
-        // The form keeps its data: the customer may come back without having sent the message.
-        toast.info('Continúa en WhatsApp', {
-          description: 'Pulsa "Enviar" en el chat para completar tu solicitud.',
+        toast.success('¡Solicitud enviada!', {
+          description: 'Te contactaremos para confirmar la disponibilidad de tu cancha.',
         })
+        reset()
+        onFieldTypeChange('')
       } catch {
-        toast.error('No pudimos abrir WhatsApp', { description: 'Inténtalo de nuevo en unos minutos.' })
+        toast.error('No pudimos enviar tu solicitud', { description: 'Inténtalo de nuevo en unos minutos.' })
       }
     },
     () => toast.error('Revisa los campos marcados', { description: 'Hay datos incompletos o inválidos.' }),
@@ -168,7 +169,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
                     disabled={!BOOKING_ENABLED || isSubmitting}
                     sx={{ py: 1.3, fontFamily: display, fontSize: '1.5rem', textTransform: 'uppercase', borderRadius: 8 }}
                   >
-                    Reservar por WhatsApp
+                    Solicitar reserva
                   </Button>
                 </Box>
             </Box>
