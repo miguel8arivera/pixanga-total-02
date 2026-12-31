@@ -1,9 +1,7 @@
 import { Box, Fab, Typography } from '@mui/material'
 import WhatsAppIcon from '@mui/icons-material/WhatsApp'
+import { WHATSAPP_NUMBER, whatsAppUrl } from '../whatsapp'
 
-// Set the business number with country code, digits only (e.g. "51999999999").
-// The button stays hidden while this is empty; WhatsApp is configured in phase 2.
-const WHATSAPP_NUMBER: string = ''
 const WHATSAPP_GREEN = '#25D366'
 
 export default function WhatsAppButton() {
@@ -41,7 +39,7 @@ export default function WhatsAppButton() {
       </Typography>
       <Fab
         component="a"
-        href={`https://wa.me/${WHATSAPP_NUMBER}`}
+        href={whatsAppUrl()}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Escríbenos por WhatsApp"

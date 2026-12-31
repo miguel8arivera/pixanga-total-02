@@ -10,10 +10,15 @@ import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
 import { Toaster } from 'sonner'
 import type { FieldType, ReservationData } from './types'
+import { reservationMessage, whatsAppUrl } from './whatsapp'
 
-// Reservations are not sent anywhere yet: connect this to the backend, email or WhatsApp flow.
+// Opens WhatsApp with the reservation already written; the customer still has to press send there.
 function handleReservation(data: ReservationData) {
-  console.info('Reservation request', data)
+  const url = whatsAppUrl(reservationMessage(data))
+  const tab = window.open(url, '_blank')
+  if (tab) tab.opener = null
+  // If the browser blocked the new tab, continue in this one.
+  else window.location.href = url
 }
 
 export default function App() {
