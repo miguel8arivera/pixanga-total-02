@@ -22,6 +22,39 @@ const clientSchema = z.object({ name: z.string() })
 export type Field = z.infer<typeof fieldSchema>
 export type Client = z.infer<typeof clientSchema>
 
+export interface BookingRequest {
+  fieldId: string
+  date: string
+  time: string
+  fullName: string
+  phone: string
+  email: string
+  notes: string
+  consent: boolean
+}
+
+const errorSchema = z.object({
+  code: z.string().optional(),
+  issues: z.record(z.string(), z.string()).optional(),
+})
+
+/** The API answered, but refused the request. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string | undefined
+  /** Names of the rejected values, only for invalid data. */
+  readonly invalid: string[]
+
+  constructor(status: number, body: unknown) {
+    super(`The API answered ${status}`)
+    this.name = 'ApiError'
+    const { data } = errorSchema.safeParse(body)
+    this.status = status
+    this.code = data?.code
+    this.invalid = Object.keys(data?.issues ?? {})
+  }
+}
+
 async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): Promise<T> {
   const response = await fetch(API_URL + path, { signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]) })
   if (!response.ok) throw new Error(`GET ${path} answered ${response.status}`)
@@ -30,3 +63,13 @@ async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): 
 
 export const getFields = (signal: AbortSignal) => get('/fields', z.array(fieldSchema), signal)
 export const getClients = (signal: AbortSignal) => get('/clients', z.array(clientSchema), signal)
+
+export async function requestBooking(booking: BookingRequest): Promise<void> {
+  const response = await fetch(`${API_URL}/bookings`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(booking),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  })
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null))
+}

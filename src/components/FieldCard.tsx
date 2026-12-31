@@ -4,12 +4,11 @@ import { Box, Button, Card, CardContent, CardMedia, Chip, Stack, Typography } fr
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import type { Field } from '../api'
 import { fieldTypeInfo } from '../data'
-import type { FieldType } from '../types'
 import { pitch } from '../theme'
 
 interface FieldCardProps {
   field: Field
-  onReserve: (type: FieldType) => void
+  onReserve: (field: Field) => void
 }
 
 const riseIn = keyframes`
@@ -126,7 +125,7 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
         </Stack>
         <Button
           href="#reserva"
-          onClick={() => onReserve(field.type)}
+          onClick={() => onReserve(field)}
           variant="contained"
           color="secondary"
           sx={{ mt: 'auto' }}
