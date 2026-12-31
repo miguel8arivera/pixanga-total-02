@@ -11,12 +11,8 @@ export interface FieldTypeInfo {
   image: string
 }
 
-export interface ReservationData {
-  fieldType: FieldType | ''
-  date: string
-  time: string
-  fullName: string
-  phone: string
-  email: string
-  notes: string
+/** What the visitor has chosen to book. Without a type, the form offers every field. */
+export interface BookingChoice {
+  type: FieldType | ''
+  fieldId: string
 }

@@ -10,16 +10,13 @@ import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
 import { Toaster } from 'sonner'
 import { getFields } from './api'
-import type { FieldType, ReservationData } from './types'
+import type { BookingChoice } from './types'
 import { useResource } from './useResource'
 
-// Reservations are not sent anywhere yet: connect this to the backend, email or WhatsApp flow.
-function handleReservation(data: ReservationData) {
-  console.info('Reservation request', data)
-}
+const NOTHING_CHOSEN: BookingChoice = { type: '', fieldId: '' }
 
 export default function App() {
-  const [fieldType, setFieldType] = useState<FieldType | ''>('')
+  const [choice, setChoice] = useState(NOTHING_CHOSEN)
   const fields = useResource(getFields)
 
   // The browser looks for the #section before React has rendered it, so scroll once mounted.
@@ -32,9 +29,9 @@ export default function App() {
     <>
       <SiteHeader />
       <main>
-        <Hero onSelectType={setFieldType} />
-        <ReservationForm fieldType={fieldType} onFieldTypeChange={setFieldType} onSubmit={handleReservation} />
-        <Fields fields={fields} onSelectType={setFieldType} />
+        <Hero onSelectType={(type) => setChoice({ type, fieldId: '' })} />
+        <ReservationForm fields={fields} choice={choice} onChoiceChange={setChoice} />
+        <Fields fields={fields} onReserve={(field) => setChoice({ type: field.type, fieldId: field.id })} />
         <About />
         <Clients />
         <FieldsMap fields={fields} />
