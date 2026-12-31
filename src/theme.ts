@@ -11,6 +11,9 @@ export const pitch = {
   yellowCard: '#F4C430', // single accent
 }
 
+// Fixed header height per breakpoint; anchored sections offset their scroll by the same amount.
+export const headerHeight = { xs: 72, md: 96 }
+
 const display = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif'
 const body = '"Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif'
 
@@ -36,7 +39,10 @@ export const theme = createTheme({
       styleOverrides: {
         html: { scrollBehavior: 'smooth' },
         '@media (prefers-reduced-motion: reduce)': { html: { scrollBehavior: 'auto' } },
-        'section[id]': { scrollMarginTop: '64px' },
+        'section[id]': {
+          scrollMarginTop: headerHeight.xs,
+          '@media (min-width:900px)': { scrollMarginTop: headerHeight.md },
+        },
       },
     },
   },
