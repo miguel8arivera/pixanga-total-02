@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Box, Container, Typography } from '@mui/material'
+import { Alert, Box, Container, Link, Typography } from '@mui/material'
 import {
   AdvancedMarker,
   APIProvider,
@@ -8,13 +8,17 @@ import {
   Pin,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps'
-import { fields } from '../data'
-import { fieldLocations, TACNA_CENTER, type FieldLocation } from '../locations'
+import ResourceView from './ResourceView'
+import type { Field } from '../api'
+import { fieldTypeInfo } from '../data'
 import { pitch } from '../theme'
+import type { Resource } from '../useResource'
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
 // "DEMO_MAP_ID" is Google's test map id; create your own in Cloud Console for production.
 const MAP_ID = (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID as string | undefined) || 'DEMO_MAP_ID'
+
+const TACNA_CENTER = { lat: -18.0146, lng: -70.2536 }
 
 const mapFrame = {
   width: '100%',
@@ -25,25 +29,27 @@ const mapFrame = {
   boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
 }
 
-function FieldMarker({ location }: { location: FieldLocation }) {
+function FieldMarker({ field }: { field: Field }) {
   const [markerRef, marker] = useAdvancedMarkerRef()
   const [open, setOpen] = useState(false)
-  const size = fields.find((f) => f.id === location.fieldType)
+  const type = fieldTypeInfo[field.type]
 
   return (
     <>
       <AdvancedMarker
         ref={markerRef}
-        position={location.position}
-        title={location.name}
+        position={{ lat: field.lat, lng: field.lng }}
+        title={field.name}
         onClick={() => setOpen((v) => !v)}
       >
         <Pin background={pitch.yellowCard} borderColor={pitch.night} glyphColor={pitch.night} />
       </AdvancedMarker>
       {open && (
-        <InfoWindow anchor={marker} onClose={() => setOpen(false)} headerContent={<strong>{location.name}</strong>}>
+        <InfoWindow anchor={marker} onClose={() => setOpen(false)} headerContent={<strong>{field.name}</strong>}>
           <Box sx={{ color: pitch.night, fontFamily: 'inherit' }}>
-            {size ? `${size.title} · ${size.players}` : null}
+            {type.title} · {type.players}
+            <br />
+            {field.address}
           </Box>
         </InfoWindow>
       )}
@@ -51,7 +57,7 @@ function FieldMarker({ location }: { location: FieldLocation }) {
   )
 }
 
-function GoogleMap() {
+function GoogleMap({ fields }: { fields: Field[] }) {
   return (
     <APIProvider apiKey={API_KEY!} language="es" region="PE">
       <Map
@@ -61,8 +67,8 @@ function GoogleMap() {
         gestureHandling="cooperative"
         style={{ width: '100%', height: '100%' }}
       >
-        {fieldLocations.map((location) => (
-          <FieldMarker key={location.id} location={location} />
+        {fields.map((field) => (
+          <FieldMarker key={field.id} field={field} />
         ))}
       </Map>
     </APIProvider>
@@ -84,7 +90,37 @@ function EmbedMap() {
   )
 }
 
-export default function FieldsMap() {
+function FieldList({ fields }: { fields: Field[] }) {
+  return (
+    <Box
+      component="ul"
+      sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' } }}
+    >
+      {fields.map((field) => (
+        <Box component="li" key={field.id} sx={{ p: 2.5, borderRadius: 3, bgcolor: pitch.night, overflowWrap: 'anywhere' }}>
+          <Typography variant="h3" sx={{ fontSize: '1.5rem', textTransform: 'uppercase' }}>
+            {field.name}
+          </Typography>
+          <Typography variant="body2" sx={{ color: pitch.yellowCard, fontWeight: 700, mb: 1 }}>
+            {fieldTypeInfo[field.type].title}
+          </Typography>
+          <Typography variant="body2">{field.address}</Typography>
+          <Link
+            href={`https://www.google.com/maps/search/?api=1&query=${field.lat},${field.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Cómo llegar a ${field.name}`}
+            sx={{ display: 'inline-block', mt: 1.5, color: pitch.yellowCard, fontWeight: 700 }}
+          >
+            Cómo llegar
+          </Link>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
+export default function FieldsMap({ fields }: { fields: Resource<Field[]> }) {
   return (
     <Box component="section" id="pixangas-cerca" sx={{ bgcolor: pitch.touchline, color: pitch.chalk, py: { xs: 8, md: 12 } }}>
       <Container maxWidth="lg">
@@ -92,7 +128,7 @@ export default function FieldsMap() {
           Pixangas cerca de ti
         </Typography>
         <Typography sx={{ mb: 4, maxWidth: 560, color: 'rgba(242,245,236,0.85)' }}>
-          Encuentra las canchas más cercanas en Tacna. Toca un punto para ver el tipo de cancha.
+          Encuentra las canchas más cercanas en Tacna. Mira la dirección de cada una y cómo llegar.
         </Typography>
 
         {!API_KEY && import.meta.env.DEV && (
@@ -102,7 +138,19 @@ export default function FieldsMap() {
           </Alert>
         )}
 
-        <Box sx={mapFrame}>{API_KEY ? <GoogleMap /> : <EmbedMap />}</Box>
+        <Box sx={mapFrame}>{API_KEY ? <GoogleMap fields={fields.status === 'ready' ? fields.data : []} /> : <EmbedMap />}</Box>
+
+        <Typography variant="h3" sx={{ fontSize: { xs: '2rem', md: '2.6rem' }, textTransform: 'uppercase', mt: 6, mb: 3 }}>
+          Canchas disponibles
+        </Typography>
+        <ResourceView
+          resource={fields}
+          loadingText="Cargando canchas…"
+          errorText="No pudimos cargar las canchas. Revisa tu conexión e inténtalo de nuevo."
+          emptyText="Todavía no hay canchas publicadas."
+        >
+          {(items) => <FieldList fields={items} />}
+        </ResourceView>
       </Container>
     </Box>
   )

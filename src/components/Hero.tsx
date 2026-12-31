@@ -3,7 +3,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { motion, useReducedMotion } from 'motion/react'
 import HeroBackground from './HeroBackground'
-import { fields } from '../data'
+import { fieldTypes } from '../data'
 import type { FieldType } from '../types'
 import { pitch } from '../theme'
 import { heartbeatSx } from '../animations'
@@ -79,7 +79,7 @@ export default function Hero({ onSelectType }: HeroProps) {
             component="ul"
             sx={{ justifyContent: 'center', gap: 2, listStyle: 'none', p: 0, mt: 5, flexWrap: 'wrap' }}
           >
-            {fields.map((field) => (
+            {fieldTypes.map((field) => (
               <li key={field.id}>
                 <Chip
                   component="a"

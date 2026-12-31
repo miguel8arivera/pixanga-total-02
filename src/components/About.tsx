@@ -17,7 +17,7 @@ export default function About() {
           </Typography>
           <Typography sx={{ mt: 2.5, fontSize: '1.05rem', maxWidth: 560 }}>
             Alquilamos canchas de fútbol 8, fútbol 9 y fútbol 11, con información clara de cada una:
-            descripción, valoración de quienes ya jugaron y recomendaciones para sacarle el mejor provecho a tu reserva.
+            ubicación, tamaño y recomendaciones para sacarle el mejor provecho a tu reserva.
           </Typography>
         </Box>
       </Container>

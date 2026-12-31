@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
-import { fields, timeSlots } from '../data'
+import { fieldTypes, timeSlots } from '../data'
 import type { FieldType, ReservationData } from '../types'
 import { pitch } from '../theme'
 import { reservationSchema, type ReservationFormValues } from '../schemas/reservation'
@@ -125,7 +125,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
                       <option key="" value="">
                         Selecciona una opción
                       </option>,
-                      ...fields.map((f) => (
+                      ...fieldTypes.map((f) => (
                         <option key={f.id} value={f.id}>
                           {f.title} ({f.players})
                         </option>
@@ -182,7 +182,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
               justifyContent: 'flex-end',
               p: 4,
               color: pitch.chalk,
-              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fields[0].image})`,
+              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fieldTypes[0].image})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -190,7 +190,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
             <Typography variant="h3" sx={{ fontSize: '2.2rem', textTransform: 'uppercase', mb: 1 }}>
               Elige tu cancha
             </Typography>
-            {fields.map((f) => (
+            {fieldTypes.map((f) => (
               <Typography key={f.id} sx={{ fontWeight: 600 }}>
                 {f.title} · {f.players}
               </Typography>
