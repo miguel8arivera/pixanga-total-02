@@ -16,6 +16,7 @@ const links = [
   { label: '¿Quiénes somos?', href: '#quienes-somos' },
   { label: 'Nuestros clientes', href: '#clientes' },
   { label: 'Pixangas cerca de ti', href: '#pixangas-cerca' },
+  { label: 'Registra tu cancha', href: '#registra-tu-cancha' },
   { label: 'Reservar', href: '#reserva' },
 ]
 

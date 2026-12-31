@@ -4,6 +4,7 @@ import Clients from './components/Clients'
 import Fields from './components/Fields'
 import FieldsMap from './components/FieldsMap'
 import Hero from './components/Hero'
+import RegistrationForm from './components/RegistrationForm'
 import ReservationForm from './components/ReservationForm'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
@@ -35,6 +36,7 @@ export default function App() {
         <About />
         <Clients />
         <FieldsMap fields={fields} />
+        <RegistrationForm />
       </main>
       <SiteFooter />
       <WhatsAppButton />

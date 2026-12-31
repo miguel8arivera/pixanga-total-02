@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { Alert, Box, Button, Checkbox, Container, FormControlLabel, FormHelperText, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
+import { ConsentCheckbox, fieldLabel, FullRow, helperText, inputSx, phoneInput, submitSx } from './FormControls'
 import { fieldTypes, timeSlots } from '../data'
 import { ApiError, requestBooking, type Field } from '../api'
 import type { BookingChoice, FieldType } from '../types'
@@ -15,24 +16,6 @@ interface ReservationFormProps {
   choice: BookingChoice
   onChoiceChange: (choice: BookingChoice) => void
 }
-
-const display = '"Big Shoulders Display Variable", sans-serif'
-
-const fieldLabel = {
-  fontFamily: display,
-  fontWeight: 700,
-  fontSize: '1.15rem',
-  textTransform: 'uppercase',
-  display: 'block',
-  mb: 0.5,
-} as const
-
-const inputSx = {
-  '& .MuiOutlinedInput-root': { bgcolor: pitch.chalk, borderRadius: 1 },
-  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-}
-
-const errorText = { '&, &.Mui-error': { color: pitch.yellowCard }, fontWeight: 600, mx: 0 }
 
 const fieldPlaceholder = {
   loading: 'Cargando canchas…',
@@ -47,6 +30,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
     reset,
     setError,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormValues>({
     resolver: zodResolver(reservationSchema),
@@ -107,7 +91,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
         error={Boolean(errors[key])}
         helperText={errors[key]?.message}
         sx={inputSx}
-        slotProps={{ formHelperText: { sx: errorText } }}
+        slotProps={{ formHelperText: { sx: helperText } }}
         {...props}
       />
     </Box>
@@ -180,7 +164,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                   select: true,
                   disabled: !canBook,
                   ...register('fieldId', { onChange: (e) => onChoiceChange({ ...choice, fieldId: e.target.value }) }),
-                  slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
+                  slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
                   children: [
                     <option key="" value="">
                       {fields.status === 'ready' && offered.length === 0
@@ -194,10 +178,10 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                     )),
                   ],
                 })}
-                {field('date', 'Fecha:', { type: 'date', slotProps: { htmlInput: { min: limaToday() }, formHelperText: { sx: errorText } } })}
+                {field('date', 'Fecha:', { type: 'date', slotProps: { htmlInput: { min: limaToday() }, formHelperText: { sx: helperText } } })}
                 {field('time', 'Hora:', {
                   select: true,
-                  slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
+                  slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
                   children: [
                     <option key="" value="">
                       Selecciona una hora
@@ -209,41 +193,20 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                     )),
                   ],
                 })}
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>{field('fullName', 'Nombre completo:', { autoComplete: 'name' })}</Box>
-                {field('phone', 'Celular:', {
-                  type: 'tel',
-                  autoComplete: 'tel-national',
-                  placeholder: '999 999 999',
-                  slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 9 }, formHelperText: { sx: errorText } },
-                })}
+                <FullRow>{field('fullName', 'Nombre completo:', { autoComplete: 'name' })}</FullRow>
+                {field('phone', 'Celular:', phoneInput)}
                 {field('email', 'Correo electrónico:', { type: 'email', autoComplete: 'email' })}
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-                  {field('notes', 'Comentarios (opcional):', { multiline: true, minRows: 2 })}
-                </Box>
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        {...register('consent')}
-                        slotProps={{
-                          input: {
-                            'aria-invalid': Boolean(errors.consent),
-                            'aria-describedby': errors.consent ? 'res-consent-error' : undefined,
-                          },
-                        }}
-                        sx={{ color: pitch.chalk, '&.Mui-checked': { color: pitch.yellowCard } }}
-                      />
-                    }
+                <FullRow>{field('notes', 'Comentarios (opcional):', { multiline: true, minRows: 2 })}</FullRow>
+                <FullRow>
+                  <ConsentCheckbox
+                    id="res-consent"
                     label="Autorizo que Pichanga Total guarde mi nombre, celular y correo para gestionar esta reserva y contactarme."
-                    sx={{ alignItems: 'flex-start', mr: 0, '& .MuiFormControlLabel-label': { pt: 1, fontWeight: 600 } }}
+                    checked={watch('consent')}
+                    error={errors.consent?.message}
+                    registration={register('consent')}
                   />
-                  {errors.consent && (
-                    <FormHelperText id="res-consent-error" error sx={errorText}>
-                      {errors.consent.message}
-                    </FormHelperText>
-                  )}
-                </Box>
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
+                </FullRow>
+                <FullRow>
                   <Button
                     type="submit"
                     variant="contained"
@@ -251,11 +214,11 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                     size="large"
                     fullWidth
                     disabled={!canBook || isSubmitting}
-                    sx={{ py: 1.3, fontFamily: display, fontSize: '1.5rem', textTransform: 'uppercase', borderRadius: 8 }}
+                    sx={submitSx}
                   >
                     {isSubmitting ? 'Enviando…' : 'Solicitar reserva'}
                   </Button>
-                </Box>
+                </FullRow>
             </Box>
           </Box>
 
