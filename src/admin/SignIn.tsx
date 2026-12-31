@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, IconButton, InputAdornment, TextField, Typography } from '@mui/material'
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { LOCAL_ACCESS, setNewPassword, signIn } from './auth'
 
 const MIN_PASSWORD = 12
@@ -13,6 +15,41 @@ function explain(error: unknown): string {
     return 'Demasiados intentos. Espera unos minutos.'
   }
   return 'No pudimos iniciar sesión. Inténtalo de nuevo.'
+}
+
+interface PasswordFieldProps {
+  name: string
+  label: string
+  autoComplete: 'current-password' | 'new-password'
+  helperText?: string
+  minLength?: number
+}
+
+function PasswordField({ minLength, ...props }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <TextField
+      {...props}
+      type={visible ? 'text' : 'password'}
+      required
+      slotProps={{
+        htmlInput: { minLength, autoCapitalize: 'none', spellCheck: false },
+        input: {
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                edge="end"
+                onClick={() => setVisible((v) => !v)}
+                aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {visible ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  )
 }
 
 export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
@@ -61,16 +98,20 @@ export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
       {!creating && !LOCAL_ACCESS && (
         <TextField name="email" label="Correo electrónico" type="email" autoComplete="username" required autoFocus />
       )}
-      <TextField
+      <PasswordField
         name="password"
-        type="password"
         label={creating ? 'Nueva contraseña' : LOCAL_ACCESS ? 'ADMIN_TOKEN del backend local' : 'Contraseña'}
         autoComplete={creating ? 'new-password' : 'current-password'}
-        helperText={creating ? `Al menos ${MIN_PASSWORD} caracteres.` : undefined}
-        slotProps={{ htmlInput: creating ? { minLength: MIN_PASSWORD } : {} }}
-        required
+        helperText={
+          creating
+            ? `Al menos ${MIN_PASSWORD} caracteres.`
+            : LOCAL_ACCESS
+              ? undefined
+              : '¿Es tu primer ingreso? Usa la contraseña temporal que te llegó por correo. Luego crearás la tuya.'
+        }
+        minLength={creating ? MIN_PASSWORD : undefined}
       />
-      {creating && <TextField name="repeat" type="password" label="Repite la contraseña" autoComplete="new-password" required />}
+      {creating && <PasswordField name="repeat" label="Repite la contraseña" autoComplete="new-password" />}
       <Button type="submit" variant="contained" size="large" disabled={busy}>
         {busy ? 'Un momento…' : creating ? 'Guardar y entrar' : 'Entrar'}
       </Button>
