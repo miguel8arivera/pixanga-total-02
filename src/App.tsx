@@ -4,20 +4,21 @@ import Clients from './components/Clients'
 import Fields from './components/Fields'
 import FieldsMap from './components/FieldsMap'
 import Hero from './components/Hero'
+import RegistrationForm from './components/RegistrationForm'
 import ReservationForm from './components/ReservationForm'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
 import { Toaster } from 'sonner'
-import type { FieldType, ReservationData } from './types'
+import { getFields } from './api'
+import type { BookingChoice } from './types'
+import { useResource } from './useResource'
 
-// Reservations are not sent anywhere yet: connect this to the backend, email or WhatsApp flow.
-function handleReservation(data: ReservationData) {
-  console.info('Reservation request', data)
-}
+const NOTHING_CHOSEN: BookingChoice = { type: '', fieldId: '' }
 
 export default function App() {
-  const [fieldType, setFieldType] = useState<FieldType | ''>('')
+  const [choice, setChoice] = useState(NOTHING_CHOSEN)
+  const fields = useResource(getFields)
 
   // The browser looks for the #section before React has rendered it, so scroll once mounted.
   useEffect(() => {
@@ -29,12 +30,13 @@ export default function App() {
     <>
       <SiteHeader />
       <main>
-        <Hero onSelectType={setFieldType} />
-        <ReservationForm fieldType={fieldType} onFieldTypeChange={setFieldType} onSubmit={handleReservation} />
-        <Fields onSelectType={setFieldType} />
+        <Hero onSelectType={(type) => setChoice({ type, fieldId: '' })} />
+        <ReservationForm fields={fields} choice={choice} onChoiceChange={setChoice} />
+        <Fields fields={fields} onReserve={(field) => setChoice({ type: field.type, fieldId: field.id })} />
         <About />
         <Clients />
-        <FieldsMap />
+        <FieldsMap fields={fields} />
+        <RegistrationForm />
       </main>
       <SiteFooter />
       <WhatsAppButton />

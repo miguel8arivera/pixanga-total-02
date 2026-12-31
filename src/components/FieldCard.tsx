@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { keyframes } from '@mui/material/styles'
-import { Box, Button, Card, CardContent, CardMedia, Chip, Rating, Stack, Typography } from '@mui/material'
-import type { FieldType, FootballField } from '../types'
+import { Box, Button, Card, CardContent, CardMedia, Chip, Stack, Typography } from '@mui/material'
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import type { Field } from '../api'
+import { fieldTypeInfo } from '../data'
 import { pitch } from '../theme'
 
 interface FieldCardProps {
-  field: FootballField
-  onReserve: (type: FieldType) => void
+  field: Field
+  onReserve: (field: Field) => void
 }
 
 const riseIn = keyframes`
@@ -18,15 +20,12 @@ const shine = keyframes`
   0%, 55% { transform: translateX(-130%) skewX(-20deg); }
   100% { transform: translateX(260%) skewX(-20deg); }
 `
-const twinkle = keyframes`
-  0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 4px rgba(255,214,10,0.7)); }
-  50% { transform: scale(1.25) rotate(12deg); filter: drop-shadow(0 0 12px rgba(255,214,10,1)); }
-`
 
 // Mown-grass stripes behind the card content.
 const stripes = `repeating-linear-gradient(90deg, ${pitch.stripeDark} 0 32px, ${pitch.stripeLight} 32px 64px)`
 
 export default function FieldCard({ field, onReserve }: FieldCardProps) {
+  const type = fieldTypeInfo[field.type]
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -79,7 +78,6 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
           animation: 'none',
           opacity: 1,
           '& .field-shine': { animation: 'none' },
-          '& .MuiRating-iconFilled': { animation: 'none' },
           '& .field-zoom': { transform: 'none', transition: 'none' },
           '&:hover, &:focus-within': { transform: 'none' },
           '&:hover .field-zoom, &:focus-within .field-zoom': { transform: 'none' },
@@ -91,8 +89,8 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
         <CardMedia
           component="img"
           sx={{ height: '100%', width: '100%', objectFit: 'cover' }}
-          image={field.image}
-          alt={field.name}
+          image={type.image}
+          alt={`Foto referencial de una cancha de ${type.title}`}
         />
         </Box>
         <Box
@@ -108,55 +106,26 @@ export default function FieldCard({ field, onReserve }: FieldCardProps) {
         />
       </Box>
       <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-          <Box>
-            <Typography variant="h6" component="h3" sx={{ textTransform: 'uppercase', fontSize: '1.05rem', lineHeight: 1.2 }}>
-              {field.name}
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: pitch.yellowCard, fontSize: '0.8rem' }}>
-              {field.title} · {field.players}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              bgcolor: pitch.yellowCard,
-              color: pitch.night,
-              fontWeight: 800,
-              px: 1,
-              borderRadius: 0.5,
-              fontSize: '0.85rem',
-              flexShrink: 0,
-            }}
-            aria-label={`Valoración ${field.rating} de 5`}
-          >
-            {field.rating.toFixed(1)}
-          </Box>
+        <Typography variant="h6" component="h3" sx={{ textTransform: 'uppercase', fontSize: '1.4rem', lineHeight: 1.2 }}>
+          {field.name}
+        </Typography>
+        <Typography variant="body2" sx={{ fontWeight: 700, color: pitch.yellowCard }}>
+          {type.title} · {type.players}
+        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 0.5, mt: 1.5 }}>
+          <PlaceOutlinedIcon aria-hidden="true" sx={{ fontSize: '1.2rem', color: pitch.yellowCard }} />
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {field.address}
+          </Typography>
         </Stack>
-        <Rating
-          value={field.rating}
-          precision={0.5}
-          readOnly
-          size="large"
-          sx={{
-            my: 1.5,
-            fontSize: '1.7rem',
-            color: pitch.yellowCard,
-            '& .MuiRating-iconEmpty': { color: 'rgba(242,245,236,0.4)' },
-            '& .MuiRating-iconFilled': { animation: `${twinkle} 2.4s ease-in-out infinite` },
-            '& .MuiRating-decimal:nth-of-type(2) .MuiRating-iconFilled': { animationDelay: '0.3s' },
-            '& .MuiRating-decimal:nth-of-type(3) .MuiRating-iconFilled': { animationDelay: '0.6s' },
-            '& .MuiRating-decimal:nth-of-type(4) .MuiRating-iconFilled': { animationDelay: '0.9s' },
-            '& .MuiRating-decimal:nth-of-type(5) .MuiRating-iconFilled': { animationDelay: '1.2s' },
-          }}
-        />
-        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1, mb: 3 }}>
-          {field.recommendations.map((tip) => (
+        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 2, mb: 3 }}>
+          {type.recommendations.map((tip) => (
             <Chip key={tip} label={tip} size="small" sx={{ bgcolor: pitch.night, color: pitch.chalk, fontWeight: 600, fontSize: '0.9rem', height: 30 }} />
           ))}
         </Stack>
         <Button
           href="#reserva"
-          onClick={() => onReserve(field.id)}
+          onClick={() => onReserve(field)}
           variant="contained"
           color="secondary"
           sx={{ mt: 'auto' }}

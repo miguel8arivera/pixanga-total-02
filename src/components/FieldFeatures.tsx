@@ -65,7 +65,10 @@ export default function FieldFeatures() {
       >
         {features.map(({ icon: Icon, title, text }) => (
           <Box component="li" key={title} sx={{ px: { md: 2 } }}>
-            <Icon aria-hidden="true" sx={{ fontSize: 44, color: pitch.night }} />
+            <Icon
+              aria-hidden="true"
+              sx={{ fontSize: 76, p: 2, borderRadius: '50%', bgcolor: pitch.stripeDark, color: pitch.yellowCard }}
+            />
             <Typography
               variant="h3"
               component="h3"

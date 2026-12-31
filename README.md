@@ -1,11 +1,12 @@
 # Pixanga Total
 
-Web app for browsing football fields. It shows a catalog of fields as cards with an image, description, rating, and useful recommendations.
+Web app for browsing football fields. Fields and clients come from the [pixanga-total-backend](https://github.com/miguel8arivera/pixanga-total-backend) API.
 
 ## Features
 
 - Responsive grid of fields (1, 2, or 3 columns depending on screen width).
-- Each card includes an image, title, star rating (half stars supported), description, and recommendations as chips.
+- Each card shows the name, type and address of a field, with a reference photo and recommendations for its type.
+- Loading, error (with retry) and empty states for everything read from the API.
 - UI built with Material UI.
 
 ## Tech Stack
@@ -35,43 +36,36 @@ npm run build
 npm run preview
 ```
 
+## API
+
+| Environment | API used |
+| --- | --- |
+| `npm run dev` | `http://localhost:3000`: run `npm run dev` in `pixanga-total-backend` |
+| Production build | The deployed API |
+
+Set `VITE_API_URL` to use another one. The deployed API only accepts requests from the published site, so it does not work from `localhost`.
+
+## Administration
+
+Open the site with `#/admin` at the end of the address. The administrator signs in with Cognito, approves or rejects fields, and confirms or cancels bookings. The screen is not linked from the site, and the API checks every request.
+
+In development there is no Cognito: start the backend with `ADMIN_TOKEN=<any value> npm run dev` and enter that value.
+
 ## Project Structure
 
 ```
-pixanga-total-02/
-├── index.html          # HTML entry point
-├── vite.config.ts      # Vite configuration
-├── tsconfig.json       # TypeScript configuration
-└── src/
-    ├── main.tsx        # Mounts the app in the DOM
-    ├── App.tsx         # Main layout and field grid
-    ├── FieldCard.tsx   # Card for a single field
-    ├── data.ts         # Field data
-    └── types.ts        # Types (FootballField)
+src/
+├── App.tsx         # Page layout; loads the fields shared by several sections
+├── api.ts          # API client and response validation
+├── useResource.ts  # Loading, error and retry state
+├── data.ts         # Field types: title, players, photo and recommendations
+├── types.ts        # Shared types
+├── admin/          # Administration screen, loaded on demand
+├── route.ts        # Chooses between the site and the administration screen
+├── schemas/        # Form validation
+└── components/     # Page sections
 ```
 
 ## Adding a Field
 
-Add an object to the `fields` array in `src/data.ts`:
-
-```ts
-{
-  id: '4',
-  title: 'Field name',
-  description: 'Short description.',
-  recommendations: ['Tip 1', 'Tip 2'],
-  image: 'https://...',
-  rating: 4.5,
-}
-```
-
-The `FootballField` model is defined in `src/types.ts`:
-
-| Field             | Type       | Description                          |
-| ----------------- | ---------- | ------------------------------------ |
-| `id`              | `string`   | Unique identifier                    |
-| `title`           | `string`   | Field name                           |
-| `description`     | `string`   | Description                          |
-| `recommendations` | `string[]` | Recommendations shown as chips       |
-| `image`           | `string`   | Image URL                            |
-| `rating`          | `number`   | Rating (0–5, in steps of 0.5)        |
+Fields are not stored in this repository. An owner registers one through the API and it is published once the administrator approves it.

@@ -1,21 +1,18 @@
-export type FieldType = 'futbol-8' | 'futbol-9' | 'futbol-11'
+import type { Field } from './api'
 
-export interface FootballField {
+export type FieldType = Field['type']
+
+/** What every field of a given size has in common. */
+export interface FieldTypeInfo {
   id: FieldType
-  name: string
   title: string
   players: string
   recommendations: string[]
   image: string
-  rating: number
 }
 
-export interface ReservationData {
-  fieldType: FieldType | ''
-  date: string
-  time: string
-  fullName: string
-  phone: string
-  email: string
-  notes: string
+/** What the visitor has chosen to book. Without a type, the form offers every field. */
+export interface BookingChoice {
+  type: FieldType | ''
+  fieldId: string
 }

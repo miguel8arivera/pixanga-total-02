@@ -3,66 +3,75 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
-import { fields, timeSlots } from '../data'
-import type { FieldType, ReservationData } from '../types'
+import { ConsentCheckbox, fieldLabel, FullRow, helperText, inputSx, phoneInput, submitSx } from './FormControls'
+import { fieldTypes, timeSlots } from '../data'
+import { ApiError, requestBooking, type Field } from '../api'
+import type { BookingChoice, FieldType } from '../types'
+import type { Resource } from '../useResource'
 import { pitch } from '../theme'
-import { reservationSchema, type ReservationFormValues } from '../schemas/reservation'
+import { limaToday, reservationSchema, type ReservationFormValues } from '../schemas/reservation'
 
 interface ReservationFormProps {
-  fieldType: FieldType | ''
-  onFieldTypeChange: (type: FieldType | '') => void
-  onSubmit: (data: ReservationData) => void | Promise<void>
+  fields: Resource<Field[]>
+  choice: BookingChoice
+  onChoiceChange: (choice: BookingChoice) => void
 }
 
-// Online booking needs the backend planned for phase 2. Enable it once reservations are actually delivered.
-const BOOKING_ENABLED = false
-
-const display = '"Big Shoulders Display Variable", sans-serif'
-const today = () => new Date().toISOString().slice(0, 10)
-
-const fieldLabel = {
-  fontFamily: display,
-  fontWeight: 700,
-  fontSize: '1.15rem',
-  textTransform: 'uppercase',
-  display: 'block',
-  mb: 0.5,
-} as const
-
-const inputSx = {
-  '& .MuiOutlinedInput-root': { bgcolor: pitch.chalk, borderRadius: 1 },
-  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+const fieldPlaceholder = {
+  loading: 'Cargando canchas…',
+  error: 'No pudimos cargar las canchas',
+  ready: 'Selecciona una cancha',
 }
 
-const errorText = { '&, &.Mui-error': { color: pitch.yellowCard }, fontWeight: 600, mx: 0 }
-
-export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit }: ReservationFormProps) {
+export default function ReservationForm({ fields, choice, onChoiceChange }: ReservationFormProps) {
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormValues>({
     resolver: zodResolver(reservationSchema),
-    defaultValues: { fieldType, date: '', time: '', fullName: '', phone: '', email: '', notes: '' },
+    defaultValues: { fieldId: choice.fieldId, date: '', time: '', fullName: '', phone: '', email: '', notes: '', consent: false },
   })
 
-  // The field type can also be chosen from the Hero and Fields sections, so keep the form in sync.
+  const published = fields.status === 'ready' ? fields.data : []
+  const offered = choice.type ? published.filter((f) => f.type === choice.type) : published
+  const canBook = published.length > 0
+
+  // The field can also be chosen from its card, so keep the form in sync.
   useEffect(() => {
-    setValue('fieldType', fieldType, { shouldValidate: Boolean(fieldType) })
-  }, [fieldType, setValue])
+    setValue('fieldId', choice.fieldId, { shouldValidate: Boolean(choice.fieldId) })
+  }, [choice.fieldId, setValue])
+
+  const reject = (error: ApiError) => {
+    if (error.code === 'SLOT_TAKEN') {
+      setError('time', { message: 'Ese horario ya está reservado.' }, { shouldFocus: true })
+      toast.error('Ese horario ya está reservado', { description: 'Elige otra hora, otra fecha u otra cancha.' })
+    } else if (error.status === 404) {
+      setError('fieldId', { message: 'Esta cancha ya no está disponible.' }, { shouldFocus: true })
+      toast.error('Esta cancha ya no está disponible', { description: 'Elige otra cancha.' })
+    } else {
+      for (const key of reservationSchema.keyof().options) {
+        if (error.invalid.includes(key)) setError(key, { message: 'Revisa este dato.' })
+      }
+      toast.error('Revisa los datos de tu reserva', { description: 'Hay datos que no pudimos aceptar.' })
+    }
+  }
 
   const submit = handleSubmit(
     async (values) => {
       try {
-        await onSubmit(values as ReservationData)
+        await requestBooking(values)
         toast.success('¡Solicitud enviada!', {
           description: 'Te contactaremos para confirmar la disponibilidad de tu cancha.',
         })
         reset()
-        onFieldTypeChange('')
-      } catch {
+        onChoiceChange({ type: '', fieldId: '' })
+      } catch (error) {
+        if (error instanceof ApiError && error.status < 500) return reject(error)
         toast.error('No pudimos enviar tu solicitud', { description: 'Inténtalo de nuevo en unos minutos.' })
       }
     },
@@ -82,7 +91,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
         error={Boolean(errors[key])}
         helperText={errors[key]?.message}
         sx={inputSx}
-        slotProps={{ formHelperText: { sx: errorText } }}
+        slotProps={{ formHelperText: { sx: helperText } }}
         {...props}
       />
     </Box>
@@ -109,34 +118,70 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
               ¡Consulta disponibilidad y reserva!
             </Typography>
 
-            {!BOOKING_ENABLED && (
+            {fields.status === 'ready' && !canBook && (
               <Alert severity="info" sx={{ mb: 3 }}>
-                Las reservas online estarán disponibles pronto.
+                Todavía no hay canchas publicadas. Podrás reservar en cuanto publiquemos la primera.
+              </Alert>
+            )}
+            {fields.status === 'error' && (
+              <Alert
+                severity="error"
+                sx={{ mb: 3 }}
+                action={
+                  <Button color="inherit" size="small" onClick={fields.retry}>
+                    Reintentar
+                  </Button>
+                }
+              >
+                No pudimos cargar las canchas.
               </Alert>
             )}
 
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-                  {field('fieldType', 'Tipo de cancha:', {
-                    select: true,
-                    ...register('fieldType', { onChange: (e) => onFieldTypeChange(e.target.value as FieldType | '') }),
-                    slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
-                    children: [
-                      <option key="" value="">
-                        Selecciona una opción
-                      </option>,
-                      ...fields.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.title} ({f.players})
-                        </option>
-                      )),
-                    ],
-                  })}
+                <Box>
+                  <Box component="label" htmlFor="res-type" sx={fieldLabel}>
+                    Tipo de cancha:
+                  </Box>
+                  <TextField
+                    id="res-type"
+                    select
+                    fullWidth
+                    size="small"
+                    value={choice.type}
+                    onChange={(e) => onChoiceChange({ type: e.target.value as FieldType | '', fieldId: '' })}
+                    sx={inputSx}
+                    slotProps={{ select: { native: true } }}
+                  >
+                    <option value="">Todos los tipos</option>
+                    {fieldTypes.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.title} ({t.players})
+                      </option>
+                    ))}
+                  </TextField>
                 </Box>
-                {field('date', 'Fecha:', { type: 'date', slotProps: { htmlInput: { min: today() }, formHelperText: { sx: errorText } } })}
+                {field('fieldId', 'Cancha:', {
+                  select: true,
+                  disabled: !canBook,
+                  ...register('fieldId', { onChange: (e) => onChoiceChange({ ...choice, fieldId: e.target.value }) }),
+                  slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
+                  children: [
+                    <option key="" value="">
+                      {fields.status === 'ready' && offered.length === 0
+                        ? 'No hay canchas de este tipo'
+                        : fieldPlaceholder[fields.status]}
+                    </option>,
+                    ...offered.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    )),
+                  ],
+                })}
+                {field('date', 'Fecha:', { type: 'date', slotProps: { htmlInput: { min: limaToday() }, formHelperText: { sx: helperText } } })}
                 {field('time', 'Hora:', {
                   select: true,
-                  slotProps: { select: { native: true }, formHelperText: { sx: errorText } },
+                  slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
                   children: [
                     <option key="" value="">
                       Selecciona una hora
@@ -148,30 +193,32 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
                     )),
                   ],
                 })}
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>{field('fullName', 'Nombre completo:', { autoComplete: 'name' })}</Box>
-                {field('phone', 'Celular:', {
-                  type: 'tel',
-                  autoComplete: 'tel-national',
-                  placeholder: '999 999 999',
-                  slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 9 }, formHelperText: { sx: errorText } },
-                })}
+                <FullRow>{field('fullName', 'Nombre completo:', { autoComplete: 'name' })}</FullRow>
+                {field('phone', 'Celular:', phoneInput)}
                 {field('email', 'Correo electrónico:', { type: 'email', autoComplete: 'email' })}
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-                  {field('notes', 'Comentarios (opcional):', { multiline: true, minRows: 2 })}
-                </Box>
-                <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
+                <FullRow>{field('notes', 'Comentarios (opcional):', { multiline: true, minRows: 2 })}</FullRow>
+                <FullRow>
+                  <ConsentCheckbox
+                    id="res-consent"
+                    label="Autorizo que Pichanga Total guarde mi nombre, celular y correo para gestionar esta reserva y contactarme."
+                    checked={watch('consent')}
+                    error={errors.consent?.message}
+                    registration={register('consent')}
+                  />
+                </FullRow>
+                <FullRow>
                   <Button
                     type="submit"
                     variant="contained"
                     color="secondary"
                     size="large"
                     fullWidth
-                    disabled={!BOOKING_ENABLED || isSubmitting}
-                    sx={{ py: 1.3, fontFamily: display, fontSize: '1.5rem', textTransform: 'uppercase', borderRadius: 8 }}
+                    disabled={!canBook || isSubmitting}
+                    sx={submitSx}
                   >
-                    Solicitar reserva
+                    {isSubmitting ? 'Enviando…' : 'Solicitar reserva'}
                   </Button>
-                </Box>
+                </FullRow>
             </Box>
           </Box>
 
@@ -182,7 +229,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
               justifyContent: 'flex-end',
               p: 4,
               color: pitch.chalk,
-              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fields[0].image})`,
+              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fieldTypes[0].image})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -190,7 +237,7 @@ export default function ReservationForm({ fieldType, onFieldTypeChange, onSubmit
             <Typography variant="h3" sx={{ fontSize: '2.2rem', textTransform: 'uppercase', mb: 1 }}>
               Elige tu cancha
             </Typography>
-            {fields.map((f) => (
+            {fieldTypes.map((f) => (
               <Typography key={f.id} sx={{ fontWeight: 600 }}>
                 {f.title} · {f.players}
               </Typography>

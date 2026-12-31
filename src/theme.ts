@@ -7,7 +7,7 @@ export const pitch = {
   stripeDark: '#1B5E30', // mown stripe A
   stripeLight: '#24763B', // mown stripe B
   chalk: '#F2F5EC', // painted lines
-  paper: '#E4EBD8', // dry grass, section background
+  paper: '#F6F0E0', // warm sand, section background
   yellowCard: '#F4C430', // single accent
 }
 
