@@ -95,6 +95,7 @@ docker run -d --name teamcity-agent --network teamcity \
 4. **Parameters**:
    - `env.VITE_GOOGLE_MAPS_API_KEY` (password)
    - `env.VITE_GOOGLE_MAPS_MAP_ID`
+   - `env.VITE_WHATSAPP_NUMBER` (country code, digits only; without it the button is hidden)
    - `env.OCTOPUS_URL`
    - `env.OCTOPUS_API_KEY` (password)
 5. **Build steps** (Command Line):
