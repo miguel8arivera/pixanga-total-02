@@ -20,7 +20,7 @@ const features: Feature[] = [
   {
     icon: VerifiedUserOutlinedIcon,
     title: 'Calidad profesional',
-    text: 'Canchas de césped sintético demarcadas para fútbol 8, fútbol 9 y fútbol 11, listas para partidos y torneos.',
+    text: 'Canchas de césped sintético demarcadas según el tipo de juego, listas para partidos y torneos.',
   },
   {
     icon: WeekendOutlinedIcon,

@@ -28,6 +28,7 @@ export const registrationSchema = z.object({
   contactName: personName,
   ...contactShape,
   fieldName: text(2, 100, 'Escribe el nombre de la cancha.'),
+  city: z.string().min(1, 'Elige la ciudad.'),
   fieldType: z.string().min(1, 'Elige el tipo de cancha.'),
   address: text(5, 200, 'Escribe la dirección completa.'),
   location: z.string().superRefine((value, ctx) => {

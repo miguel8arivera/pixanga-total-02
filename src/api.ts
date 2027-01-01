@@ -11,7 +11,8 @@ const TIMEOUT_MS = 15_000
 export const fieldSchema = z.object({
   id: z.string(),
   name: z.string(),
-  type: z.enum(['futbol-8', 'futbol-9', 'futbol-11']),
+  type: z.enum(['futbol-6', 'futbol-7', 'futbol-8', 'futbol-9', 'futbol-11']),
+  city: z.enum(['tacna', 'lima']),
   address: z.string(),
   lat: z.number(),
   lng: z.number(),
@@ -28,6 +29,7 @@ export interface BookingRequest {
   time: string
   fullName: string
   phone: string
+  /** Empty when the person did not give one. */
   email: string
   notes: string
   consent: boolean
@@ -37,9 +39,11 @@ export interface FieldRegistration {
   businessName: string
   contactName: string
   phone: string
+  /** Empty when the person did not give one. */
   email: string
   fieldName: string
   fieldType: string
+  city: string
   address: string
   lat: number
   lng: number

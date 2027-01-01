@@ -13,5 +13,6 @@ export const contactShape = {
     .string()
     .trim()
     .max(254, 'Ingresa un correo válido.')
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Ingresa un correo válido.'),
+    // Optional: an empty email is accepted.
+    .regex(/^([^\s@]+@[^\s@]+\.[^\s@]+)?$/, 'Ingresa un correo válido o déjalo vacío.'),
 }
