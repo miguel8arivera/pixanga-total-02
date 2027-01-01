@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { Box, Button, Container, Link, TextField, Typography } from '@mui/material'
 import MyLocationIcon from '@mui/icons-material/MyLocation'
 import { ApiError, registerField } from '../api'
-import { fieldTypes } from '../data'
+import { cities, cityInfo, fieldTypesIn } from '../data'
+import type { City } from '../types'
 import {
   isInPeru,
   parseCoordinates,
@@ -45,6 +46,7 @@ export default function RegistrationForm() {
       phone: '',
       email: '',
       fieldName: '',
+      city: '',
       fieldType: '',
       address: '',
       location: '',
@@ -52,6 +54,7 @@ export default function RegistrationForm() {
     },
   })
 
+  const city = watch('city') as City | ''
   const coordinates = parseCoordinates(watch('location'))
   const point = coordinates && isInPeru(coordinates) ? coordinates : null
 
@@ -125,7 +128,7 @@ export default function RegistrationForm() {
             Registra tu cancha
           </Typography>
           <Typography sx={{ fontSize: '1.15rem', mb: 3 }}>
-            ¿Tienes una cancha en Tacna? Publícala aquí para que los equipos la encuentren y pidan su horario.
+            ¿Tienes una cancha en Tacna o en Lima? Publícala aquí para que los equipos la encuentren y pidan su horario.
           </Typography>
           <Box component="ol" sx={{ m: 0, pl: 3, display: 'grid', gap: 1.5, fontWeight: 600 }}>
             {steps.map((step) => (
@@ -153,23 +156,39 @@ export default function RegistrationForm() {
           {field('businessName', 'Nombre del negocio:', { autoComplete: 'organization' })}
           {field('contactName', 'Persona de contacto:', { autoComplete: 'name' })}
           {field('phone', 'Celular:', phoneInput)}
-          {field('email', 'Correo electrónico:', { type: 'email', autoComplete: 'email' })}
-          {field('fieldName', 'Nombre de la cancha:')}
+          {field('email', 'Correo electrónico (opcional):', { type: 'email', autoComplete: 'email' })}
+          <FullRow>{field('fieldName', 'Nombre de la cancha:')}</FullRow>
+          {field('city', 'Ciudad:', {
+            select: true,
+            // Each city offers its own types, so the previous one may not be valid.
+            ...register('city', { onChange: () => setValue('fieldType', '') }),
+            slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
+            children: [
+              <option key="" value="">
+                Selecciona una ciudad
+              </option>,
+              ...cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              )),
+            ],
+          })}
           {field('fieldType', 'Tipo de cancha:', {
             select: true,
             slotProps: { select: { native: true }, formHelperText: { sx: helperText } },
             children: [
               <option key="" value="">
-                Selecciona una opción
+                {city ? 'Selecciona una opción' : 'Elige primero la ciudad'}
               </option>,
-              ...fieldTypes.map((t) => (
+              ...(city ? fieldTypesIn(city) : []).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title} ({t.players})
                 </option>
               )),
             ],
           })}
-          <FullRow>{field('address', 'Dirección:', { placeholder: 'Av. Bolognesi 123, Tacna' })}</FullRow>
+          <FullRow>{field('address', 'Dirección:', { placeholder: cityInfo[city || 'tacna'].addressExample })}</FullRow>
           <FullRow>
             {field(
               'location',

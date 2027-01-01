@@ -4,14 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Alert, Box, Button, Container, TextField, Typography } from '@mui/material'
 import { ConsentCheckbox, fieldLabel, FullRow, helperText, inputSx, phoneInput, submitSx } from './FormControls'
-import { fieldTypes, timeSlots } from '../data'
+import { cities, cityInfo, fieldTypeInfo, fieldTypesIn, timeSlots } from '../data'
 import { ApiError, requestBooking, type Field } from '../api'
-import type { BookingChoice, FieldType } from '../types'
+import type { BookingChoice, City, FieldType } from '../types'
 import type { Resource } from '../useResource'
 import { pitch } from '../theme'
 import { limaToday, reservationSchema, type ReservationFormValues } from '../schemas/reservation'
 
 interface ReservationFormProps {
+  city: City
+  onCityChange: (city: City) => void
+  /** The fields of the chosen city. */
   fields: Resource<Field[]>
   choice: BookingChoice
   onChoiceChange: (choice: BookingChoice) => void
@@ -23,7 +26,7 @@ const fieldPlaceholder = {
   ready: 'Selecciona una cancha',
 }
 
-export default function ReservationForm({ fields, choice, onChoiceChange }: ReservationFormProps) {
+export default function ReservationForm({ city, onCityChange, fields, choice, onChoiceChange }: ReservationFormProps) {
   const {
     register,
     handleSubmit,
@@ -120,7 +123,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
 
             {fields.status === 'ready' && !canBook && (
               <Alert severity="info" sx={{ mb: 3 }}>
-                Todavía no hay canchas publicadas. Podrás reservar en cuanto publiquemos la primera.
+                Todavía no hay canchas publicadas en {cityInfo[city].name}. Podrás reservar en cuanto publiquemos la primera.
               </Alert>
             )}
             {fields.status === 'error' && (
@@ -138,6 +141,27 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
             )}
 
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+                <FullRow>
+                  <Box component="label" htmlFor="res-city" sx={fieldLabel}>
+                    Ciudad:
+                  </Box>
+                  <TextField
+                    id="res-city"
+                    select
+                    fullWidth
+                    size="small"
+                    value={city}
+                    onChange={(e) => onCityChange(e.target.value as City)}
+                    sx={inputSx}
+                    slotProps={{ select: { native: true } }}
+                  >
+                    {cities.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </TextField>
+                </FullRow>
                 <Box>
                   <Box component="label" htmlFor="res-type" sx={fieldLabel}>
                     Tipo de cancha:
@@ -153,7 +177,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                     slotProps={{ select: { native: true } }}
                   >
                     <option value="">Todos los tipos</option>
-                    {fieldTypes.map((t) => (
+                    {fieldTypesIn(city).map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.title} ({t.players})
                       </option>
@@ -168,7 +192,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                   children: [
                     <option key="" value="">
                       {fields.status === 'ready' && offered.length === 0
-                        ? 'No hay canchas de este tipo'
+                        ? 'No hay canchas disponibles'
                         : fieldPlaceholder[fields.status]}
                     </option>,
                     ...offered.map((f) => (
@@ -195,12 +219,12 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
                 })}
                 <FullRow>{field('fullName', 'Nombre completo:', { autoComplete: 'name' })}</FullRow>
                 {field('phone', 'Celular:', phoneInput)}
-                {field('email', 'Correo electrónico:', { type: 'email', autoComplete: 'email' })}
+                {field('email', 'Correo electrónico (opcional):', { type: 'email', autoComplete: 'email' })}
                 <FullRow>{field('notes', 'Comentarios (opcional):', { multiline: true, minRows: 2 })}</FullRow>
                 <FullRow>
                   <ConsentCheckbox
                     id="res-consent"
-                    label="Autorizo que Pichanga Total guarde mi nombre, celular y correo para gestionar esta reserva y contactarme."
+                    label="Autorizo que Pichanga Total guarde mi nombre, mi celular y, si lo indico, mi correo para gestionar esta reserva y contactarme."
                     checked={watch('consent')}
                     error={errors.consent?.message}
                     registration={register('consent')}
@@ -229,7 +253,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
               justifyContent: 'flex-end',
               p: 4,
               color: pitch.chalk,
-              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fieldTypes[0].image})`,
+              backgroundImage: `linear-gradient(180deg, rgba(11,36,21,0.1), rgba(11,36,21,0.92)), url(${fieldTypeInfo['futbol-7'].image})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -237,7 +261,7 @@ export default function ReservationForm({ fields, choice, onChoiceChange }: Rese
             <Typography variant="h3" sx={{ fontSize: '2.2rem', textTransform: 'uppercase', mb: 1 }}>
               Elige tu cancha
             </Typography>
-            {fieldTypes.map((f) => (
+            {fieldTypesIn(city).map((f) => (
               <Typography key={f.id} sx={{ fontWeight: 600 }}>
                 {f.title} · {f.players}
               </Typography>

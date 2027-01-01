@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Box, Link, Typography } from '@mui/material'
 import ResourceView from '../components/ResourceView'
-import { fieldTypeInfo } from '../data'
+import { cityInfo, fieldTypeInfo } from '../data'
 import { useResource } from '../useResource'
 import { listFields, moderateField, type FieldStatus } from './api'
 import { Card, CardList, Contact, Decision, StatusFilter } from './controls'
@@ -26,7 +26,7 @@ function FieldList({ status }: { status: FieldStatus }) {
               <Typography variant="h3" sx={{ fontSize: '1.6rem', overflowWrap: 'anywhere' }}>
                 {field.name}
               </Typography>
-              <Typography sx={{ fontWeight: 700 }}>{fieldTypeInfo[field.type].title}</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{cityInfo[field.city].name} · {fieldTypeInfo[field.type].title}</Typography>
               <Typography sx={{ overflowWrap: 'anywhere' }}>
                 {field.address}{' '}
                 <Link

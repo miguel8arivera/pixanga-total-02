@@ -76,7 +76,7 @@ export default function SiteFooter() {
               </Typography>
             </Link>
             <Typography sx={{ mt: 2, maxWidth: 360, lineHeight: 1.6 }}>
-              Alquiler de canchas de fútbol en Tacna. Reserva tu horario, junta a tu equipo y a jugar.
+              Alquiler de canchas de fútbol en Tacna y Lima. Reserva tu horario, junta a tu equipo y a jugar.
             </Typography>
           </Box>
 

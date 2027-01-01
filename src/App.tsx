@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import About from './components/About'
 import Clients from './components/Clients'
 import Fields from './components/Fields'
@@ -11,14 +11,30 @@ import SiteHeader from './components/SiteHeader'
 import WhatsAppButton from './components/WhatsAppButton'
 import { Toaster } from 'sonner'
 import { getFields } from './api'
-import type { BookingChoice } from './types'
+import { cityInfo } from './data'
+import type { BookingChoice, City } from './types'
 import { useResource } from './useResource'
 
 const NOTHING_CHOSEN: BookingChoice = { type: '', fieldId: '' }
 
 export default function App() {
   const [choice, setChoice] = useState(NOTHING_CHOSEN)
-  const fields = useResource(getFields)
+  const [city, setCity] = useState<City>('tacna')
+  const allFields = useResource(getFields)
+
+  // The whole page shows one city, and only the field types offered there.
+  const fields = useMemo(
+    () =>
+      allFields.status === 'ready'
+        ? { ...allFields, data: allFields.data.filter((f) => f.city === city && cityInfo[city].types.includes(f.type)) }
+        : allFields,
+    [allFields, city],
+  )
+
+  const changeCity = (next: City) => {
+    setCity(next)
+    setChoice(NOTHING_CHOSEN)
+  }
 
   // The browser looks for the #section before React has rendered it, so scroll once mounted.
   useEffect(() => {
@@ -30,12 +46,23 @@ export default function App() {
     <>
       <SiteHeader />
       <main>
-        <Hero onSelectType={(type) => setChoice({ type, fieldId: '' })} />
-        <ReservationForm fields={fields} choice={choice} onChoiceChange={setChoice} />
-        <Fields fields={fields} onReserve={(field) => setChoice({ type: field.type, fieldId: field.id })} />
+        <Hero city={city} onCityChange={changeCity} onSelectType={(type) => setChoice({ type, fieldId: '' })} />
+        <ReservationForm
+          city={city}
+          onCityChange={changeCity}
+          fields={fields}
+          choice={choice}
+          onChoiceChange={setChoice}
+        />
+        <Fields
+          city={city}
+          onCityChange={changeCity}
+          fields={fields}
+          onReserve={(field) => setChoice({ type: field.type, fieldId: field.id })}
+        />
         <About />
         <Clients />
-        <FieldsMap fields={fields} />
+        <FieldsMap city={city} fields={fields} />
         <RegistrationForm />
       </main>
       <SiteFooter />

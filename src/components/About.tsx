@@ -16,7 +16,7 @@ export default function About() {
             Somos jugadores que se cansaron de llamar a cinco números para encontrar una cancha libre.
           </Typography>
           <Typography sx={{ mt: 2.5, fontSize: '1.05rem', maxWidth: 560 }}>
-            Alquilamos canchas de fútbol 8, fútbol 9 y fútbol 11, con información clara de cada una:
+            Alquilamos canchas de fútbol en Tacna y Lima, con información clara de cada una:
             ubicación, tamaño y recomendaciones para sacarle el mejor provecho a tu reserva.
           </Typography>
         </Box>
