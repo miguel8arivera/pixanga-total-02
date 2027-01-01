@@ -3,18 +3,21 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { motion, useReducedMotion } from 'motion/react'
 import HeroBackground from './HeroBackground'
-import { fieldTypes } from '../data'
-import type { FieldType } from '../types'
+import CityToggle from './CityToggle'
+import { fieldTypesIn } from '../data'
+import type { City, FieldType } from '../types'
 import { pitch } from '../theme'
 import { heartbeatSx } from '../animations'
 
 interface HeroProps {
+  city: City
+  onCityChange: (city: City) => void
   onSelectType: (type: FieldType) => void
 }
 
 const display = '"Big Shoulders Display Variable", sans-serif'
 
-export default function Hero({ onSelectType }: HeroProps) {
+export default function Hero({ city, onCityChange, onSelectType }: HeroProps) {
   const still = useReducedMotion()
 
   return (
@@ -74,12 +77,16 @@ export default function Hero({ onSelectType }: HeroProps) {
             Canchas de fútbol
           </Typography>
 
+          <Box sx={{ mt: 4 }}>
+            <CityToggle city={city} onChange={onCityChange} />
+          </Box>
+
           <Stack
             direction="row"
             component="ul"
-            sx={{ justifyContent: 'center', gap: 2, listStyle: 'none', p: 0, mt: 5, flexWrap: 'wrap' }}
+            sx={{ justifyContent: 'center', gap: 2, listStyle: 'none', p: 0, mt: 3, flexWrap: 'wrap' }}
           >
-            {fieldTypes.map((field) => (
+            {fieldTypesIn(city).map((field) => (
               <li key={field.id}>
                 <Chip
                   component="a"

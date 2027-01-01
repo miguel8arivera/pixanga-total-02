@@ -48,7 +48,7 @@ export function Contact({ phone, email, name }: { phone: string; email: string; 
       <Link href={`https://wa.me/51${encodeURIComponent(phone)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${name}`}>
         {phone}
       </Link>
-      <Link href={`mailto:${encodeURIComponent(email)}`}>{email}</Link>
+      {email && <Link href={`mailto:${encodeURIComponent(email)}`}>{email}</Link>}
     </Box>
   )
 }

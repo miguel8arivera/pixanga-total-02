@@ -49,6 +49,8 @@ Set `VITE_API_URL` to use another one. The deployed API only accepts requests fr
 
 Open the site with `#/admin` at the end of the address. The administrator signs in with Cognito, approves or rejects fields, and confirms or cancels bookings. The screen is not linked from the site, and the API checks every request.
 
+A forgotten password is replaced with a code sent by email. The session is kept between visits and ends 24 hours after signing in, at most.
+
 In development there is no Cognito: start the backend with `ADMIN_TOKEN=<any value> npm run dev` and enter that value.
 
 ## Project Structure
