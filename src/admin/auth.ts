@@ -1,20 +1,27 @@
 import { Amplify } from 'aws-amplify'
 import * as cognito from 'aws-amplify/auth'
-import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
-import { sessionStorage as tabStorage } from 'aws-amplify/utils'
 
 /** Development against the local backend: it has no Cognito and accepts its ADMIN_TOKEN instead. */
 export const LOCAL_ACCESS = import.meta.env.DEV && !import.meta.env.VITE_API_URL
 const LOCAL_KEY = 'local-admin-token'
 
+// The library keeps the session between visits and renews it. Cognito ends it after 24 hours at
+// most, as set in pixanga-total-backend/infra/stack.ts.
 // Public identifiers, not secrets: outputs of the PixangaBackendProd stack.
 Amplify.configure({
   Auth: { Cognito: { userPoolId: 'us-east-1_ghGicK2GI', userPoolClientId: '3kctov1r2gtefmcofudjq8gl5b' } },
 })
-// The session ends when the tab is closed.
-cognitoUserPoolsTokenProvider.setKeyValueStorage(tabStorage)
 
 const session = new EventTarget()
+
+/** Emails a one-time code. It does not reveal whether the account exists. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await cognito.resetPassword({ username: email })
+}
+
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+  await cognito.confirmResetPassword({ username: email, confirmationCode: code, newPassword })
+}
 
 type EndReason = 'signed-out' | 'refused'
 
